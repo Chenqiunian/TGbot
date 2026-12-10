@@ -279,7 +279,7 @@ export async function handleWebhook(request, ownerUid, botToken, secretToken, ch
     if (message.text.startsWith("/start") && message.text !== "/start") {
       await postToTelegramApi(botToken, 'sendMessage', {
         chat_id: fromChat.id,
-        text: "*欢迎放大看脚！*\n\n你可以直接发消息给我，看到会回。\n\n*防失联：https://linktr.ee/fdkj\n\n**[查看公开频道](https://t.me/fangdakanjiao)*",
+        text: "*欢迎放大看脚！*\n\n*你可以直接发消息给我，看到会回。*\n\n*[查看公开频道](https://t.me/fangdakanjiao)*",
         message_thread_id: message.message_thread_id,
         parse_mode: "MarkdownV2",
         link_preview_options: { is_disabled: true },

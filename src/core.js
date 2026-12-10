@@ -131,7 +131,7 @@ export async function handleWebhook(request, ownerUid, botToken, secretToken, ch
           // ignore message types
           return new Response('OK');
         } else if (fromUser.id.toString() === ownerUid && fromChat.id === superGroupChatId
-          && fromChat.is_forum) {
+            && fromChat.is_forum) {
           // topic ER send to others.
           await processPMEditSent(botToken, messageEdited, superGroupChatId, topicToFromChat);
         } else {
@@ -176,7 +176,7 @@ export async function handleWebhook(request, ownerUid, botToken, secretToken, ch
           // ignore message types
           return new Response('OK');
         } else if (fromUser.id.toString() === ownerUid && fromChat.id === superGroupChatId
-          && fromChat.is_forum) {
+            && fromChat.is_forum) {
           // topic ER send to others.
           await processERSent(botToken, messageReaction, topicToFromChat);
         } else {
@@ -214,7 +214,7 @@ export async function handleWebhook(request, ownerUid, botToken, secretToken, ch
   // --- commands ---
   try {
     if (fromUser.id.toString() === ownerUid && fromChat.is_forum
-      && message.text?.startsWith(".!") && message.text?.endsWith("!.")) {
+        && message.text?.startsWith(".!") && message.text?.endsWith("!.")) {
       if (!message.is_topic_message) {
         // --- commands in General topic ---
         if (message.text === ".!pm_RUbot_checkInit!.") {
@@ -257,7 +257,7 @@ export async function handleWebhook(request, ownerUid, botToken, secretToken, ch
       }
       return new Response('OK');
     } else if (fromUser.id.toString() === ownerUid && fromChat.id.toString() === ownerUid
-      && message.text?.startsWith(".!") && message.text?.endsWith("!.")) {
+        && message.text?.startsWith(".!") && message.text?.endsWith("!.")) {
       // --- commands in Owner Chat ---
       if (message.text === ".!pm_RUbot_doReset!.") {
         return await reset(botToken, ownerUid, message, true);
@@ -275,7 +275,8 @@ export async function handleWebhook(request, ownerUid, botToken, secretToken, ch
   // --- commands ---
 
   try {
-    if (message.text && message.text.startsWith("/start")) {
+
+    if (message.text.startsWith("/start") && message.text !== "/start") {
       await postToTelegramApi(botToken, 'sendMessage', {
         chat_id: fromChat.id,
         text: "*欢迎放大看脚！*\n\n你可以直接发消息给我，看到会回。\n\n*防失联：https://linktr.ee/fdkj\n\n**[查看公开频道](https://t.me/fangdakanjiao)*",
@@ -285,6 +286,147 @@ export async function handleWebhook(request, ownerUid, botToken, secretToken, ch
       });
       return new Response('OK');
     }
+
+    if ("/start" === message.text) {
+      // Introduction words for various scenarios
+      let introduction = "*Welcome\\!*" +
+          "\n>I'm a PM bot\\." +
+          "\n>I'll forward your messages to my owner, and vice versa\\." +
+          "\n*There are some details below:*" +
+          "\n**>EMOJI REACTION:" +
+          "\n>  The emoji reaction 🕊 as seen below this message, indicates a successful forwarding\\." +
+          "\n>  If you don't see that, the message hasn't been forwarded\\." +
+          "\n>  You can tap other emoji reaction for both your and my messages\\(except this one\\), and I'll forward it as well\\." +
+          "\n>  But as a bot, limited by TG, I can only send ONE FREE emoji reaction for each message\\." +
+          "\n>  So that if you're a tg\\-premium\\-user and tap many emoji reactions for one message\\. I'll only forward the last one if it's a free emoji\\.||" +
+          "\n" +
+          "\n**>EDIT MESSAGE:" +
+          "\n>  You can edit your message as usual, but ONLY TEXT message for now\\. " +
+          "If forward success, the emoji reaction 🦄 will swiftly appear and revert to 🕊 after about 1s\\." +
+          "\n>  If you don't see that, the EDITING hasn't been forwarded\\." +
+          "\n>  Perhaps you miss seeing that, you can try edit AGAIN with DIFFERENT CONTENT\\.||" +
+          "\n" +
+          "\n**>DELETE MESSAGE:" +
+          "\n>  You can delete your messages I forwarded by REPLYING the origin message and TYPING `#del` to me\\." +
+          " No additional process is needed\\." +
+          "\n>  But I can only delete my own messages, not yours\\. So, you need to delete the messages for yourself," +
+          " include \\[origin message\\] \\[command message\\] and \\[notify message\\]\\.||" +
+          "\n" +
+          "\n*If you want to see this message again,*" +
+          "\n*Send `/start` to me\\.*";
+      if (fromUser.id.toString() === ownerUid) {
+        // for owner only
+        introduction += "\n" +
+            "\n*The contents below are ONLY visible and valid for bot owner\\(YOU\\)\\.*" +
+            "\n" +
+            "\n**>DELETE MESSAGE:" +
+            "\n>  I can delete both your messages and mine in the group since I have the necessary permissions\\." +
+            "\n" +
+            "\n*For Help*" +
+            "\nThis bot is totally *open source* and *free* to use\\. You can mail to *vivalavida@linux\\.do* for getting help\\. " +
+            "\nOr you can connect on [Linux Do](https://linux.do/t/topic/620510?u=ru_sirius)\\." +
+            "\n";
+        if (fromChat.is_forum && message.is_topic_message) {
+          // commands in PM topic
+          introduction +=
+              "\n*Commands in other places:*" +
+              "\nIn a personal chat with the bot:" +
+              "\n`.!pm_RUbot_doReset!.`" +
+              "\nIn the general topic of the PM chat super group:" +
+              "\n`.!pm_RUbot_checkInit!.`" +
+              "\n`.!pm_RUbot_doInit!.`" +
+              "\n`.!pm_RUbot_doReset!.`" +
+              "\n" +
+              "\n*Valid commands in here:*" +
+              "\n*BAN THIS TOPIC*" +
+              "\n➡️`.!pm_RUbot_ban!.`⬅️" +
+              "\n↗️*Press or Click to copy:*⬆️" +
+              "\n**>DESCRIPTION:" +
+              "\n>Block the topic where the command was sent," +
+              " stop forwarding messages from the corresponding chat," +
+              " and send a message to inform the other party that they have been banned\\.||" +
+              "\n➡️`.!pm_RUbot_unban!.`⬅️" +
+              "\n↗️*Press or Click to copy:*⬆️" +
+              "\n**>DESCRIPTION:" +
+              "\n>Unblock the topic where the command was sent," +
+              " and send a message to inform the other party that they have been unbanned\\.||" +
+              "\n➡️`.!pm_RUbot_silent_ban!.`⬅️" +
+              "\n↗️*Press or Click to copy:*⬆️" +
+              "\n**>DESCRIPTION:" +
+              "\n>Block the topic where the command was sent\\." +
+              " stop forwarding messages from the corresponding chat\\.||" +
+              "\n➡️`.!pm_RUbot_silent_unban!.`⬅️" +
+              "\n↗️*Press or Click to copy:*⬆️" +
+              "\n**>DESCRIPTION:" +
+              "\n>Unblock the topic where the command was sent\\.||";
+        } else if (fromChat.is_forum) {
+          // commands in General topic
+          introduction +=
+              "\n*Commands in other places:*" +
+              "\nIn a personal chat with the bot:" +
+              "\n`.!pm_RUbot_doReset!.`" +
+              "\nIn the corresponding PM chat Topic:" +
+              "\n`.!pm_RUbot_ban!.`" +
+              "\n`.!pm_RUbot_unban!.`" +
+              "\n`.!pm_RUbot_silent_ban!.`" +
+              "\n`.!pm_RUbot_silent_unban!.`" +
+              "\n" +
+              "\n*Valid commands in here:*" +
+              "\n➡️`.!pm_RUbot_checkInit!.`⬅️" +
+              "\n↗️*Press or Click to copy:*⬆️" +
+              "\n>Check the initialization status, and the result reply is in the personal chat with the robot\\." +
+              "\n➡️`.!pm_RUbot_doInit!.`⬅️" +
+              "\n↗️*Press or Click to copy:*⬆️" +
+              "\n>Perform initial settings, and the result reply is in the personal chat with the robot\\." +
+              "\n➡️`.!pm_RUbot_doReset!.`⬅️" +
+              "\n↗️*Press or Click to copy:*⬆️" +
+              "\n>Reset the settings, and the result reply is in the personal chat with the robot\\." +
+              "\n";
+        } else {
+          // commands in bot chat
+          introduction +=
+              "\n*Commands in other places:*" +
+              "\nIn the general topic of the PM chat super group:" +
+              "\n`.!pm_RUbot_checkInit!.`" +
+              "\n`.!pm_RUbot_doInit!.`" +
+              "\n`.!pm_RUbot_doReset!.`" +
+              "\nIn the corresponding PM chat Topic:" +
+              "\n`.!pm_RUbot_ban!.`" +
+              "\n`.!pm_RUbot_unban!.`" +
+              "\n`.!pm_RUbot_silent_ban!.`" +
+              "\n`.!pm_RUbot_silent_unban!.`" +
+              "\n " +
+              "\n*Valid commands in here:*" +
+              "\n➡️`.!pm_RUbot_doReset!.`⬅️" +
+              "\n↗️*Press or Click to copy:*⬆️" +
+              "\n>Reset the settings\\." +
+              "\n";
+        }
+      }
+      const sendMessageResp = await (await postToTelegramApi(botToken, 'sendMessage', {
+        chat_id: fromChat.id,
+        text: introduction,
+        message_thread_id: message.message_thread_id,
+        parse_mode: "MarkdownV2",
+        link_preview_options: { is_disabled: true },
+      })).json();
+      if (sendMessageResp.ok) {
+        await postToTelegramApi(botToken, 'setMessageReaction', {
+          chat_id: fromChat.id,
+          message_id: sendMessageResp.result.message_id,
+          reaction: [{ type: "emoji", emoji: "🕊" }]
+        });
+      } else {
+        // for parse_mode test
+        await postToTelegramApi(botToken, 'sendMessage', {
+          chat_id: fromChat.id,
+          message_thread_id: message.message_thread_id,
+          text: `resp: ${JSON.stringify(sendMessageResp)}`,
+        })
+      }
+      return new Response('OK');
+    }
+
 
     const reply = message.reply_to_message;
     const check = await doCheckInit(botToken, ownerUid)
@@ -302,17 +444,17 @@ export async function handleWebhook(request, ownerUid, botToken, secretToken, ch
         // ignore message types
         return new Response('OK');
       } else if (fromUser.id.toString() === ownerUid && fromChat.id === superGroupChatId
-        && fromChat.is_forum && message.is_topic_message) {
+          && fromChat.is_forum && message.is_topic_message) {
         // send message in super group
         if (message.forum_topic_edited?.name) {
           // comment name for topic
           await processTopicCommentNameEdit(
-            botToken,
-            ownerUid,
-            message.message_thread_id,
-            topicToFromChat.get(message.message_thread_id),
-            message.forum_topic_edited?.name,
-            metaDataMessage);
+              botToken,
+              ownerUid,
+              message.message_thread_id,
+              topicToFromChat.get(message.message_thread_id),
+              message.forum_topic_edited?.name,
+              metaDataMessage);
         } else if (message.text === "#del" && reply?.message_id && reply?.from.id === fromUser.id && reply?.message_id !== message.message_thread_id) {
           // delete message
           await processPMDeleteSent(botToken, message, reply, superGroupChatId, topicToFromChat);
